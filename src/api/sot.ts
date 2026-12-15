@@ -138,8 +138,10 @@ async function loadBalance(): Promise<Balance> {
  */
 export type SeasonProgress = {
 	title: string;
-	/** Renown level reached. */
+	/** Renown level reached (whole levels). */
 	level: number;
+	/** Exact progress: the level plus the fraction of the current level (LevelProgress, e.g. 2.07). */
+	progress: number;
 	maxLevel: number;
 	/** Tier reached (5 levels per tier). */
 	tier: number;
@@ -175,7 +177,9 @@ export function parseSeason(json: Season[]): SeasonProgress | undefined {
 	const endsAt = season.ActiveUntil ? Date.parse(season.ActiveUntil) : NaN;
 	return {
 		title: (season.Title ?? "Saison").replace(/\s+/g, " "),
-		level: toNumber(season.LevelProgress),
+		// LevelProgress is the level plus the fraction of the next one (e.g. 2.0664 = level 2, 7 % towards level 3).
+		level: Math.floor(toNumber(season.LevelProgress)),
+		progress: toNumber(season.LevelProgress),
 		maxLevel: Array.isArray(season.Levels) && season.Levels.length > 0 ? season.Levels.length : 50,
 		tier: toNumber(season.Tier),
 		endsAt: Number.isFinite(endsAt) ? endsAt : undefined,

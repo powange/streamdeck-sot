@@ -38,7 +38,7 @@ export class SeasonProgressAction extends ProgressAction<ProgressSettings> {
 			description: `Palier ${season.tier}`,
 			// Days left before the end of the season, in the corner.
 			badge: daysLeft !== undefined && daysLeft > 0 ? `${daysLeft} j` : undefined,
-			current: season.level,
+			current: season.progress,
 			target: season.maxLevel,
 			completed: season.level >= season.maxLevel,
 			valueText: `${season.level} / ${season.maxLevel}`,
