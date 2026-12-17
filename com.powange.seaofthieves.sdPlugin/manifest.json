@@ -195,6 +195,22 @@
 					"ShowTitle": false
 				}
 			]
+		},
+		{
+			"Name": "Server",
+			"UUID": "com.powange.seaofthieves.server",
+			"Icon": "imgs/actions/server/icon",
+			"Tooltip": "Server you are connected to (needs the sot-server helper): short name, region, address. Press to copy the address.",
+			"PropertyInspectorPath": "ui/server.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/server/key",
+					"ShowTitle": false
+				}
+			]
 		}
 	],
 	"ApplicationsToMonitor": {

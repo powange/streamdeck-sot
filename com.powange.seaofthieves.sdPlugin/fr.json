@@ -48,5 +48,9 @@
 	"com.powange.seaofthieves.eclipse": {
 		"Name": "Éclipses",
 		"Tooltip": "Temps restant avant les prochaines éclipses (calendrier du site SoT Achievements). Appuie pour actualiser."
+	},
+	"com.powange.seaofthieves.server": {
+		"Name": "Serveur",
+		"Tooltip": "Serveur sur lequel tu es connecté (nécessite le helper sot-server) : nom court, région, adresse. Appuie pour copier l'adresse."
 	}
 }

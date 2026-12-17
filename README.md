@@ -29,6 +29,7 @@ Prérequis : Stream Deck 7.1 ou plus récent, sous Windows.
 - **Bourse** : or, doublons (avec le plafond) ou pièces anciennes du profil. En mode « Gains de la session », un appui long démarre une session et le bouton affiche le gain depuis ce moment (+184 250), avec l'heure de départ. En mode « Gains depuis le lancement du jeu », la session redémarre automatiquement à chaque lancement de Sea of Thieves (`SoTGame.exe`), ou avec un appui long, pour tous les boutons Bourse de ce mode à la fois.
 - **Saison** : niveau de renommée atteint dans la saison en cours (sur 50), avec les jours restants avant la fin de la saison.
 - **Succès Xbox** : affiche la progression d'un succès Xbox de Sea of Thieves via [OpenXBL](https://xbl.io). Appuie pour actualiser.
+- **Serveur** : serveur sur lequel tu joues, avec les éléments choisis dans les réglages : nom court déterministe (ex. `Kraken-42`, le même pour tous les joueurs du serveur), région (ville du datacenter Azure), adresse IP:port, temps passé sur le serveur, IP de l'hôte de jeu. Appui : copie l'adresse IP:port dans le presse-papiers. Nécessite le helper **sot-server**, installé séparément (voir ci-dessous).
 
 ### Titre et disposition
 
@@ -49,6 +50,26 @@ Le site renvoie un token renouvelé à chaque actualisation : le plugin l'enregi
 
 Crée une clé API sur [xbl.io](https://xbl.io) (connexion avec ton compte Microsoft) et colle-la dans le champ « Clé OpenXBL ». L'offre gratuite est limitée à ~150 requêtes / heure : les succès sont mis en cache 10 minutes.
 
+### Helper sot-server (action Serveur)
+
+Le serveur est détecté par un programme séparé, `sot-server.exe`, qui observe le trafic UDP de `SoTGame.exe` (le serveur est identifié par le flux clairsemé du coordinateur de session, distinct du flux de jeu très chargé). Windows exige les droits administrateur pour capturer les paquets : le helper n'est donc pas inclus dans le plugin. Une fois installé (`sot-server.exe --install`, une seule demande UAC), il démarre à l'ouverture de session et écrit l'état dans `%LOCALAPPDATA%\sot-server\status.json`, que le plugin lit toutes les 2 s.
+
+Format du fichier (version 1, écrit de façon atomique : fichier temporaire puis renommage) :
+
+```json
+{
+  "version": 1,
+  "updatedAt": "2026-12-17T20:00:00Z",
+  "game": "in-game",
+  "host": "51.103.72.36",
+  "server": { "ip": "20.33.49.115", "port": 31260, "since": "2026-12-17T19:43:00Z", "region": "westeurope" }
+}
+```
+
+- `updatedAt` est rafraîchi au moins toutes les 5 s ; au-delà de 15 s, le bouton affiche « Helper arrêté ».
+- `game` : `closed`, `launching`, `menu` ou `in-game`. En jeu, `server` reste `null` tant que le serveur n'est pas identifié (10 à 20 s).
+- Une `version` supérieure à celle connue du plugin affiche « Plugin à mettre à jour ».
+
 ## Développement
 
 Prérequis : Node.js 24, Stream Deck 7.1+ (Windows).
@@ -64,6 +85,8 @@ npm run pack         # génère le fichier .streamDeckPlugin
 Sous Windows directement, `npx streamdeck link com.powange.seaofthieves.sdPlugin` puis `npm run watch` pour le rechargement à chaud.
 
 Les logs du plugin sont dans `com.powange.seaofthieves.sdPlugin/logs/` (dans le dossier des plugins Stream Deck : `%APPDATA%\Elgato\StreamDeck\Plugins\`).
+
+Pour tester l'action Serveur sans le helper ni le jeu, `npm run fake-server -- <scénario>` écrit un faux `status.json` (depuis WSL ou Windows) : `missing`, `stale`, `unreadable`, `future`, `closed`, `launching`, `menu`, `resolving`, `server [ip] [port] [région]`, ou `demo` qui enchaîne les états toutes les 6 s.
 
 Les sons de `com.powange.seaofthieves.sdPlugin/sounds/` sont synthétisés par `node scripts/generate-sounds.mjs`.
 

@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+	<head lang="fr">
+		<title>Serveur</title>
+		<meta charset="utf-8" />
+		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+		<style>
+			.help {
+				font-size: 9pt;
+				line-height: 1.4;
+				color: #b0b0b0;
+			}
+			.help code {
+				color: #e0e0e0;
+			}
+		</style>
+	</head>
+
+	<body>
+		<sdpi-item label="Afficher">
+			<sdpi-checkbox setting="showName" default="true" label="Nom court (ex. Kraken-42)"></sdpi-checkbox>
+		</sdpi-item>
+		<sdpi-item>
+			<sdpi-checkbox setting="showRegion" default="true" label="Région (ville du datacenter)"></sdpi-checkbox>
+		</sdpi-item>
+		<sdpi-item>
+			<sdpi-checkbox setting="showAddress" label="Adresse IP:port du serveur"></sdpi-checkbox>
+		</sdpi-item>
+		<sdpi-item>
+			<sdpi-checkbox setting="showDuration" label="Temps passé sur ce serveur"></sdpi-checkbox>
+		</sdpi-item>
+		<sdpi-item>
+			<sdpi-checkbox setting="showHost" label="IP de l'hôte de jeu (débogage)"></sdpi-checkbox>
+		</sdpi-item>
+
+		<sdpi-item label="Usage">
+			<p>Affiche le serveur sur lequel tu joues. Appui : copier l'adresse IP:port dans le presse-papiers, pour la comparer avec une autre crew. Le nom court est calculé à partir de l'adresse : deux joueurs sur le même serveur voient le même nom.</p>
+		</sdpi-item>
+
+		<sdpi-item label="Helper">
+			<sdpi-button id="download">Télécharger sot-server</sdpi-button>
+		</sdpi-item>
+
+		<details class="help" open>
+			<summary>Installer le helper sot-server</summary>
+			<p>
+				Le serveur est détecté par un petit programme séparé, <b>sot-server</b>, qui observe le trafic réseau de Sea of Thieves. Windows exige les droits administrateur pour cela : il n'est donc pas inclus dans le plugin, c'est toi qui choisis de l'installer.
+			</p>
+			<ol>
+				<li>Télécharge <code>sot-server.exe</code> depuis la page des releases GitHub.</li>
+				<li>Place-le dans un dossier où il restera (ex. <code>C:\Outils\sot-server\</code>).</li>
+				<li>Lance <code>sot-server.exe --install</code> : Windows demande une seule fois l'autorisation administrateur. Il démarre ensuite tout seul à l'ouverture de session.</li>
+			</ol>
+			<p>Pour le désinstaller : <code>sot-server.exe --uninstall</code>. Il ne lit ni ne modifie le jeu : il compte seulement les paquets réseau échangés avec les serveurs.</p>
+		</details>
+
+		<script>
+			document.getElementById("download").addEventListener("click", () => {
+				SDPIComponents.streamDeckClient.send("openUrl", { url: "https://github.com/powange/streamdeck-sot/releases" });
+			});
+		</script>
+	</body>
+</html>

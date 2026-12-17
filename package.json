@@ -9,7 +9,8 @@
         "typecheck": "tsc --noEmit",
         "validate": "streamdeck validate com.powange.seaofthieves.sdPlugin",
         "pack": "npm run build && streamdeck pack com.powange.seaofthieves.sdPlugin --force",
-        "deploy:win": "npm run build && bash scripts/deploy-windows.sh"
+        "deploy:win": "npm run build && bash scripts/deploy-windows.sh",
+        "fake-server": "node scripts/fake-server-status.mjs"
     },
     "type": "module",
     "devDependencies": {

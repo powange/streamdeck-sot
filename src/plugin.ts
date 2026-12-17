@@ -8,6 +8,7 @@ import { SeasonProgressAction } from "./actions/season";
 import { FactionLevelProgress } from "./actions/faction-level";
 import { GameClock } from "./actions/game-clock";
 import { GameTimer } from "./actions/game-timer";
+import { ServerAction } from "./actions/server";
 import { SessionCounter } from "./actions/session-counter";
 import { StormTracker } from "./actions/storm";
 import { Stopwatch } from "./actions/stopwatch";
@@ -28,6 +29,7 @@ streamDeck.actions.registerAction(new StormTracker());
 streamDeck.actions.registerAction(new GameClock());
 streamDeck.actions.registerAction(new EclipseSchedule());
 streamDeck.actions.registerAction(new XboxAchievementProgress());
+streamDeck.actions.registerAction(new ServerAction());
 
 watchGameSessions();
 
