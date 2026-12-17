@@ -7,6 +7,7 @@
 //   stale        heartbeat 1 min old                -> "Helper arrêté"
 //   unreadable   invalid JSON                       -> "Helper fichier illisible"
 //   future       format version 2                   -> "Plugin à mettre à jour"
+//   denied       helper without administrator rights -> "Helper sans droits admin"
 //   closed | launching | menu | resolving
 //   server       in game on a known server (default 20.33.49.115 31260 westeurope)
 //   demo         cycles through every live state, 6 s each, with two different servers
@@ -71,6 +72,9 @@ switch (scenario) {
 	case "future":
 		write({ ...status("in-game"), version: 2 });
 		console.log(`Wrote a version 2 ${file}`);
+		break;
+	case "denied":
+		live(() => ({ ...status("menu"), error: "capture-denied" }));
 		break;
 	case "closed":
 	case "launching":

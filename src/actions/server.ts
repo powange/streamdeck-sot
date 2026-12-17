@@ -95,6 +95,7 @@ export class ServerAction extends SingletonAction<ServerSettings> {
 			case "stale":
 			case "unreadable":
 			case "outdated-plugin":
+			case "capture-denied":
 				await streamDeck.system.openUrl(HELPER_DOWNLOAD_URL);
 				return;
 			case "server": {
@@ -138,6 +139,8 @@ export function renderServerKey(view: ServerView, elements: Element[], title?: s
 			return statusKey("Helper", "fichier illisible", COLORS.danger);
 		case "outdated-plugin":
 			return statusKey("Plugin", "à mettre à jour", COLORS.gold);
+		case "capture-denied":
+			return statusKey("Helper", "sans droits admin", COLORS.danger);
 		case "closed":
 			return statusKey("Jeu fermé", "Sea of Thieves", COLORS.muted);
 		case "launching":
@@ -227,10 +230,11 @@ function fitLineSize(value: string, max: number, bold: boolean): number {
 	return Math.max(MIN_FONT_SIZE - 2, Math.min(max, fitting));
 }
 
-/** "< 1 min", "12 min", "1 h 05". */
+/** "42 s", "12 min", "1 h 05". The status file is read every 2 s, so the seconds tick by 2. */
 function formatDuration(ms: number): string {
-	const minutes = Math.floor(Math.max(0, ms) / 60_000);
-	if (minutes < 1) return "< 1 min";
+	const seconds = Math.floor(Math.max(0, ms) / 1000);
+	if (seconds < 60) return `${seconds} s`;
+	const minutes = Math.floor(seconds / 60);
 	if (minutes < 60) return `${minutes} min`;
 	return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}`;
 }

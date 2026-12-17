@@ -62,8 +62,39 @@ export function serverShortName(ip: string, port: number): string {
 	return `${word}-${number}`;
 }
 
-/** Azure regions (as written by the helper) → city of the datacenter. */
+/**
+ * Azure regions → city of the datacenter. The helper writes the codes of Microsoft's service tags (AzureCloud.<code>),
+ * some of them abbreviated (centralfrance, germanywc…); the usual names (francecentral…) are kept too.
+ */
 const REGIONS: Record<string, string> = {
+	centralfrance: "Paris",
+	southfrance: "Marseille",
+	germanywc: "Francfort",
+	germanyn: "Berlin",
+	switzerlandn: "Zurich",
+	switzerlandw: "Genève",
+	norwaye: "Oslo",
+	norwayw: "Stavanger",
+	swedensouth: "Malmö",
+	northeurope2: "Dublin",
+	austriaeast: "Vienne",
+	belgiumcentral: "Bruxelles",
+	denmarkeast: "Copenhague",
+	brazilse: "Rio",
+	chilec: "Santiago",
+	australiacentral: "Canberra",
+	australiacentral2: "Canberra",
+	newzealandnorth: "Auckland",
+	koreasouth: "Busan",
+	westindia: "Mumbai",
+	uaecentral: "Abu Dhabi",
+	qatarcentral: "Doha",
+	israelcentral: "Israël",
+	southafricawest: "Le Cap",
+	indonesiacentral: "Jakarta",
+	malaysiawest: "Kuala Lumpur",
+	taiwannorth: "Taipei",
+	eastus3: "Géorgie",
 	westeurope: "Amsterdam",
 	northeurope: "Dublin",
 	francecentral: "Paris",

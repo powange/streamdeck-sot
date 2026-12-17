@@ -37,6 +37,8 @@ export type StatusFileV1 = {
 		/** Azure region code of the server, e.g. "westeurope", when known. */
 		region?: string | null;
 	} | null;
+	/** Set when the helper cannot capture: "capture-denied" (it runs without administrator rights). */
+	error?: string;
 };
 
 export type ServerInfo = {
@@ -54,6 +56,7 @@ export type ServerView =
 	| { kind: "unreadable" }
 	| { kind: "stale" }
 	| { kind: "outdated-plugin" }
+	| { kind: "capture-denied" }
 	| { kind: "closed" }
 	| { kind: "launching" }
 	| { kind: "menu" }
@@ -85,6 +88,7 @@ export function parseStatus(content: string, now: number = Date.now()): ServerVi
 	const updatedAt = Date.parse(file.updatedAt ?? "");
 	if (!Number.isFinite(updatedAt)) return { kind: "unreadable" };
 	if (now - updatedAt > STALE_MS) return { kind: "stale" };
+	if (file.error === "capture-denied") return { kind: "capture-denied" };
 
 	const host = nonEmpty(file.host);
 	switch (file.game) {

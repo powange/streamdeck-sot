@@ -52,7 +52,14 @@ Crée une clé API sur [xbl.io](https://xbl.io) (connexion avec ton compte Micro
 
 ### Helper sot-server (action Serveur)
 
-Le serveur est détecté par un programme séparé, `sot-server.exe`, qui observe le trafic UDP de `SoTGame.exe` (le serveur est identifié par le flux clairsemé du coordinateur de session, distinct du flux de jeu très chargé). Windows exige les droits administrateur pour capturer les paquets : le helper n'est donc pas inclus dans le plugin. Une fois installé (`sot-server.exe --install`, une seule demande UAC), il démarre à l'ouverture de session et écrit l'état dans `%LOCALAPPDATA%\sot-server\status.json`, que le plugin lit toutes les 2 s.
+Le serveur est détecté par un programme séparé, `sot-server.exe` (code dans [helper/](helper/)), qui observe le trafic UDP de `SoTGame.exe` : le serveur est identifié par le flux clairsemé du coordinateur de session, distinct du flux de jeu très chargé dont l'adresse Azure est partagée par plusieurs serveurs. Windows exige les droits administrateur pour capturer les paquets : le helper n'est donc pas inclus dans le plugin, il se télécharge à part depuis les releases GitHub.
+
+- **Installation** : double-clic sur `sot-server.exe` (ou `sot-server.exe --install`). Une seule demande UAC : il se copie dans `%LOCALAPPDATA%\Programs\sot-server` et crée une tâche planifiée « sot-server » qui le démarre, avec les droits administrateur, à chaque ouverture de session.
+- **Diagnostic** : nouveau double-clic → Oui (ou `--diagnose`), en jeu : 30 s de capture, rapport ouvert dans le Bloc-notes (`%LOCALAPPDATA%\sot-server\diagnostic.txt`).
+- **Désinstallation** : nouveau double-clic → Non (ou `--uninstall`).
+- Journal : `%LOCALAPPDATA%\sot-server\sot-server.log`.
+
+Il écrit l'état dans `%LOCALAPPDATA%\sot-server\status.json`, que le plugin lit toutes les 2 s. La région vient de la liste des plages d'IP Azure publiée par Microsoft, intégrée à la compilation (`node helper/scripts/update-azure-ranges.mjs`, lancé par le workflow de release).
 
 Format du fichier (version 1, écrit de façon atomique : fichier temporaire puis renommage) :
 
@@ -69,6 +76,7 @@ Format du fichier (version 1, écrit de façon atomique : fichier temporaire pui
 - `updatedAt` est rafraîchi au moins toutes les 5 s ; au-delà de 15 s, le bouton affiche « Helper arrêté ».
 - `game` : `closed`, `launching`, `menu` ou `in-game`. En jeu, `server` reste `null` tant que le serveur n'est pas identifié (10 à 20 s).
 - Une `version` supérieure à celle connue du plugin affiche « Plugin à mettre à jour ».
+- `error` (facultatif) : `capture-denied` quand le helper tourne sans droits administrateur.
 
 ## Développement
 
@@ -86,7 +94,7 @@ Sous Windows directement, `npx streamdeck link com.powange.seaofthieves.sdPlugin
 
 Les logs du plugin sont dans `com.powange.seaofthieves.sdPlugin/logs/` (dans le dossier des plugins Stream Deck : `%APPDATA%\Elgato\StreamDeck\Plugins\`).
 
-Pour tester l'action Serveur sans le helper ni le jeu, `npm run fake-server -- <scénario>` écrit un faux `status.json` (depuis WSL ou Windows) : `missing`, `stale`, `unreadable`, `future`, `closed`, `launching`, `menu`, `resolving`, `server [ip] [port] [région]`, ou `demo` qui enchaîne les états toutes les 6 s.
+Pour tester l'action Serveur sans le helper ni le jeu, `npm run fake-server -- <scénario>` écrit un faux `status.json` (depuis WSL ou Windows) : `missing`, `stale`, `unreadable`, `future`, `denied`, `closed`, `launching`, `menu`, `resolving`, `server [ip] [port] [région]`, ou `demo` qui enchaîne les états toutes les 6 s.
 
 Les sons de `com.powange.seaofthieves.sdPlugin/sounds/` sont synthétisés par `node scripts/generate-sounds.mjs`.
 
@@ -113,5 +121,5 @@ Temps depuis la pose sur le feu (cuit / brûlé), valeur « cuit » la plus prud
 
 ## Mentions
 
-Plugin non officiel, gratuit, créé par un fan. Les icônes des monnaies proviennent du site seaofthieves.com, celles des factions du [wiki Sea of Thieves](https://seaofthieves.wiki.gg/wiki/Trading_Companies).
+Plugin non officiel, gratuit, créé par un fan. La détection du serveur (helper sot-server) est adaptée de [BetterFleet](https://github.com/zelytra/BetterFleet) (licence Apache 2.0). Les icônes des monnaies proviennent du site seaofthieves.com, celles des factions du [wiki Sea of Thieves](https://seaofthieves.wiki.gg/wiki/Trading_Companies).
 Sea of Thieves © Microsoft Corporation. Ce plugin a été créé dans le cadre des [règles d'utilisation du contenu de jeu de Microsoft](https://www.xbox.com/fr-FR/developers/rules) à l'aide de ressources de Sea of Thieves ; il n'est ni approuvé par Microsoft ni affilié à Microsoft.

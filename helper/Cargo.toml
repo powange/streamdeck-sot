@@ -1,0 +1,31 @@
+[package]
+name = "sot-server"
+version = "0.1.1"
+edition = "2021"
+description = "Finds the Sea of Thieves server you are connected to, for the streamdeck-sot plugin"
+publish = false
+
+[dependencies]
+serde_json = "1"
+
+# The capture needs a promiscuous raw socket (SIO_RCVALL) and the process / UDP tables of Windows.
+[target.'cfg(windows)'.dependencies]
+socket2 = { version = "0.6", features = ["all"] }
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_Networking_WinSock",
+    "Win32_Security",
+    "Win32_System_Console",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_System_SystemInformation",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1

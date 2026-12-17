@@ -1,7 +1,8 @@
 name: Release
 
 # Pushing a tag such as v0.2.0 builds the plugin and publishes a GitHub release with the installable
-# .streamDeckPlugin file (double-click to install). Running it manually builds and packs without publishing.
+# .streamDeckPlugin file (double-click to install) and the sot-server.exe helper of the "Server" action (downloaded
+# separately by the players who want it). Running it manually builds and packs without publishing.
 on:
   push:
     tags:
@@ -12,7 +13,41 @@ permissions:
   contents: write
 
 jobs:
+  helper:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: helper
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      # Azure IP ranges (weekly file from Microsoft), embedded to report the region of the server.
+      - name: Azure IP ranges
+        run: node scripts/update-azure-ranges.mjs
+
+      - run: cargo test
+
+      - run: cargo build --release
+
+      - name: Checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash target/release/sot-server.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  sot-server.exe" | Out-File -Encoding ascii -NoNewline target/release/sot-server.exe.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sot-server
+          path: |
+            helper/target/release/sot-server.exe
+            helper/target/release/sot-server.exe.sha256
+
   release:
+    needs: helper
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -42,8 +77,13 @@ jobs:
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then VERSION="${GITHUB_REF_NAME#v}"; else VERSION="0.0.0"; fi
           npx streamdeck pack com.powange.seaofthieves.sdPlugin --version "$VERSION" --output dist --force --no-file-list
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: sot-server
+          path: dist
+
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/com.powange.seaofthieves.streamDeckPlugin --title "$GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/com.powange.seaofthieves.streamDeckPlugin dist/sot-server.exe dist/sot-server.exe.sha256 --title "$GITHUB_REF_NAME" --generate-notes
